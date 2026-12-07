@@ -22,5 +22,13 @@
     "slugs": [
       "audio-embodied-intelligence-survey"
     ]
+  },
+  {
+    "id": "harness",
+    "zh": "VLA Harness · 部署时智能",
+    "en": "VLA Harness and deployment-time intelligence",
+    "slugs": [
+      "agentic-vla-harness-survey"
+    ]
   }
 ]
