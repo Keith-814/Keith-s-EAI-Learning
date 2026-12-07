@@ -13,15 +13,7 @@ excerpt: "整理冻结 VLA 的任务编排、技能交接、失败恢复、执�
 
 把一个已经训练好的视觉语言动作模型（VLA）接入机器人后，仍要决定它该操作哪个物体、从什么状态开始接管、如何确认动作完成，以及失败后怎样恢复。在本文中，harness 指连接规划器、执行器和环境反馈的运行时框架。以桌面分拣为例，规划器可以先确认目标和容器，由几何控制器把机械臂移到合适的抓取位置，再调用冻结 VLA 完成接触操作。抓取结束后，系统检查物体是否已被夹住，再决定搬运或重新摆位。
 
-本文覆盖原清单的 14 组、共 20 篇预印本，以 Harness VLA 为主线，按照仓库《声音驱动机器人文献调研》的写法记录每篇的研究问题、亮点和主框架。实验数字沿用对应论文版本及其评测口径。下表中的分组与文末的横向比较是本文的整理。
-
-| 研究环节 | 要回答的问题 | 代表工作 |
-| --- | --- | --- |
-| 运行时编排 | 谁决定目标、何时发出动作、谁判断完成 | Harness VLA、RoboHarness-Zero、ANCHOR、ManipISA、SCAR |
-| 交接与分布变化 | 哪些起点适合 VLA，观测和实际运动发生变化时怎样适配 | Capability Regions、Skill Envelope、World-as-Prompt、ReGround |
-| 经验复用与在线恢复 | 哪些记录有助于下一步，故障后应修改哪一层 | CARE-VLA、VLCP、ASPIRE、GigaEvo-Robotics、ReSkill |
-| 能力获得与对齐 | 怎样把经验转化为感知技能、规划器、VLA 或全身控制能力 | Harness²、ATLAS、InSync、H2E、PAT |
-| 部署时综述 | 怎样沿执行时序比较这些机制 | Beyond Static Policies |
+本文覆盖原清单的 14 组、共 20 篇预印本，以 Harness VLA 为主线，按照仓库《声音驱动机器人文献调研》的写法记录每篇的研究问题、亮点和主框架。实验数字沿用对应论文版本及其评测口径。
 
 ## 1. 运行时编排与状态验证
 
@@ -207,23 +199,7 @@ excerpt: "整理冻结 VLA 的任务编排、技能交接、失败恢复、执�
 
 **亮点与局限。** 八个 benchmark、三个 simulator 上，PAT 相对 VLA alone 的最高增益为 21.5 个百分点。同一个 distilled orchestrator 下，self-bootstrapping 在新生成任务上相对冻结 VLA 提高 8.0–13.1 个百分点，没有 simulator success signal 时仍提高 7.8 个百分点。方法依赖成功过滤器和任务生成器，若检查器偏差持续存在，蒸馏数据会放大错误。 [论文 v1][pat] · [项目][pat-project]
 
-## 5. 横向比较
-
-### 5.1 组合链路
-
-把这些工作放进同一条概念链路，可以看到各自改变的接口。World-as-Prompt 先修正策略看到的观测，ReGround 修正动作到机器人运动的映射，Capability Regions 决定从哪个姿态交接，Harness VLA、RoboHarness-Zero、ANCHOR、ManipISA 或 SCAR 负责调用和验证，CARE-VLA、VLCP 和 Skill Envelope 为下一步提供局部证据，ASPIRE、GigaEvo-Robotics 与 ReSkill 把成功修复写回程序或技能库。H2E 和 PAT 再把 agent 的帮助蒸馏回 VLA，降低之后的在线调用成本。ATLAS 将同一思路扩展到全身运动和人类视频参考。
-
-### 5.2 “冻结”指的是哪一层
-
-“冻结 VLA”不等于系统没有学习。Harness VLA 学习 planner 如何组织固定原语，Capability Regions 学习 handoff scorer，ReGround 学习部署动力学，World-as-Prompt 学习观测翻译，InSync 学习 planner 的执行对齐。H2E 和 PAT 最终改变 VLA 参数，ReSkill 则只在开发期修改可执行技能。阅读结果时应同时记录冻结层、在线试错预算、参考轨迹、成功检查器和人工重置规则。
-
-### 5.3 指标应和协议一起读
-
-成功率、q-score、SPL、AUROC、执行时间和 token cost 反映不同层次。Harness VLA 的 Flash 是同批种子上的最佳卡片选择，CARE-VLA 的经验库来自参考 episode，ManipISA 的 cost per success 把失败 episode 的 token 费用放入分子，H2E 的实验是导航。比较时至少需要同时报告任务协议、是否允许参考种子、是否允许重试或重规划、是否更新策略权重、是否有人确认成功，以及失败后的场景是否重置。
-
-目前仍缺少一个统一 benchmark，同时改变视觉条件、目标绑定、执行器延迟、技能交接和长时序恢复，并能报告 token 成本、延迟、碰撞、人工介入与成功率。后续实验可以固定一个 VLA 后端和一组 primitive API，逐项开关记忆、handoff scorer、观察翻译、执行验证器和策略蒸馏，从而区分 planner、状态接口和额外试错预算的贡献。
-
-## 6. 来源
+## 5. 来源
 
 [harness]: https://arxiv.org/pdf/2607.08448v5
 [harness-project]: https://harnessvla.github.io/
