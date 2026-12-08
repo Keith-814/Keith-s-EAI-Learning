@@ -8,16 +8,14 @@ categories: research
 tags: [VLA, VLM, Robot Harness, 机器人操作, 具身导航, 文献调研]
 toc: true
 toc_depth: 3
-excerpt: "整理冻结 VLA 的任务编排、技能交接、失败恢复、执行经验复用与策略训练，共 20 篇相关文献。"
+excerpt: "整理冻结 VLA 的任务编排、技能交接、失败恢复、执行经验复用与策略训练的 14 项文献记录。"
 ---
 
 把一个已经训练好的视觉语言动作模型（VLA）接入机器人后，仍要决定它该操作哪个物体、从什么状态开始接管、如何确认动作完成，以及失败后怎样恢复。在本文中，harness 指连接规划器、执行器和环境反馈的运行时框架。以桌面分拣为例，规划器可以先确认目标和容器，由几何控制器把机械臂移到合适的抓取位置，再调用冻结 VLA 完成接触操作。抓取结束后，系统检查物体是否已被夹住，再决定搬运或重新摆位。
 
-本文覆盖原清单的 14 组、共 20 篇预印本，以 Harness VLA 为主线，按照仓库《声音驱动机器人文献调研》的写法记录每篇的研究问题、亮点和主框架。实验数字沿用对应论文版本及其评测口径。
+本文按原清单顺序整理 14 项文献记录。第 7–9 项分别收录同一编号下列出的三项工作。实验数字沿用对应论文版本及其评测口径。
 
-## 1. 运行时编排与状态验证
-
-### 1.1 Harness VLA: Steering Frozen VLAs into Reliable Manipulation Primitives via Memory-Guided Agents（2026，arXiv preprint）
+## 1. Harness VLA: Steering Frozen VLAs into Reliable Manipulation Primitives via Memory-Guided Agents（2026，arXiv preprint）
 
 **解决的问题。** 冻结 VLA 擅长熟悉的局部接触操作，但当目标改绑、物体换位或任务需要多个技能串联时，直接执行整条轨迹容易沿用训练时的行为。解析控制原语适合自由空间运动、摆位和释放，在不规则抓取、受限放置和关节物体操作中则有不同的能力边界。
 
@@ -41,117 +39,7 @@ excerpt: "整理冻结 VLA 的任务编排、技能交接、失败恢复、执�
 
 [论文 v5 PDF][harness] · [项目主页][harness-project] · [RPent 代码][harness-code]
 
-### 1.2 Body and Soul: Decoupling Robotic Brain and Policy with RoboHarness-Zero（2026，arXiv preprint）
-
-**解决的问题。** 单项动作熟练的 VLA 仍会选错目标或丢失任务进度。作者关心的是管理规则能否跨任务和底层策略复用，以及介入时会破坏多少原本成功的执行。
-
-**主框架。** VLM 规划和监控 → 冻结 VLA 连续控制 → 停滞或目标偏移时改写指令 → 必要时用通用运动原语运行短代码 → 将控制权交还 VLA。每种策略使用接口适配器和自动测得的技能配置。
-
-**亮点与局限。** 在 200 个 RoboCasa365 场景中，GPT-6 Astra 版本将 Xiaomi-Robotics-1 的成功率从 57.5% 提至 70.5%，保留 104/115 次原有成功并挽回 37/85 次失败。同一组规则在共享的 50 场景子集上为另外四种冻结策略分别增加 8–10 个百分点。横向迁移的证据来自这个较小的子集，新策略仍需探测技能成功率与耗时。 [论文 v1][robozero] · [项目][robozero-project] · [代码][robozero-code]
-
-### 1.3 ANCHOR: An Executive Runtime Harness for Zero-Shot Vision-Language Navigation and Mobile Manipulation（2026，arXiv preprint）
-
-**解决的问题。** 多阶段任务若依靠规划器在对话中记住当前状态、判断视觉定位并直接发出动作，错误目标可能持续影响后续执行。移动操作还要求底盘停留在既避障又允许近距离抓取的位置。
-
-**主框架。** VLM 调用类型化语义原语 → 几何模块将图像与地图坐标转换成 3D 目标 → 动作前验证 → 可见性约束下的全身逆运动学或导航 → 动作后审计 → 程序更新任务清单与带不确定性的空间记忆。
-
-**亮点与局限。** §IV Table II 的 R2R-CE 未见场景导航中，保持规划器骨干一致，成功率由 48.0% 提至 63.0%，SPL 由 33.57 提至 43.80。五个针对机器人本体改编的 OmniGibson 移动操作任务中，部分完成度平均 q-score 从 26.6% 提至 67.3%，采用 §IV 的表和正文口径，Figure 1 另标基线 27.3%，差异待核实。导航成功率与操作部分完成度各有独立含义。 [论文 v1][anchor]
-
-### 1.4 Lower Cost, Better Actions: ManipISA for Open-Weight Robot Agents（2026，arXiv preprint）
-
-**解决的问题。** 规划器调用更便宜的模型之后，连续的无效移动和重试仍可能抬高完成一件任务的成本。
-
-**主框架。** LLM 给出几何目标和朝向 → 运行时解算运动并检查实际到达状态 → 每个代码单元最多执行一个改变机器人状态的原语 → 返回新图像和数值反馈供下一轮决策。
-
-**亮点与局限。** RoboDojo 上，DeepSeek Flash/high 配合 ManipISA 达到 32.65% 成功率，DeepSeek Flash direct 为 1.92%，论文引用的 GPT-6 Astra direct 为 22.48%。ManipISA 配合 GPT-6 Astra 达到 57.14%。DeepSeek Flash/high 的每次成功 API 费用为 0.4592 美元，分子计入失败试验的 token 成本。原文评测是仿真，该费用口径覆盖模型调用。 [论文 v1][manipisa] · [代码][manipisa-code]
-
-### 1.5 SCAR: Stage-Contracted Adaptation and Refinement of Executable Code Policies for Robot Manipulation（2026，arXiv preprint）
-
-**解决的问题。** 上一阶段达到局部目标后，夹爪可能尚未释放，物体可能尚未稳定，下一阶段的物理执行条件仍未满足。
-
-**主框架。** 技能注册表包含代码、类型化接口与状态谓词 → 阶段回执记录已验证的子目标 → 读取当前状态检查夹爪、物体归属和场景稳定性 → 执行记录保留进度与预算 → 从当前状态重规划受阻的后续阶段。
-
-**亮点与局限。** RoboDojo-Sim 的 6,300 次初始试验中，针对技能和提示的修改配合选择性近成功重启，将宏平均成功率从 34.37% 提至 36.12%，增加 111 次成功（Table 2–3）。双臂 Cobot Magic 的 0/10 到 8/10 在人工引导的预评估改进后取得。论文还展示从单次遥操作示范得到按布局参数化的轨迹生成器。仿真数字包含重启收益，真机结果依赖前期改进。 [论文 v1][scar]
-
-## 2. 交接状态与部署分布变化
-
-### 2.1 Where Should VLA Policies Take Over? Learning Capability Regions for Handoff State Selection（2026，arXiv preprint）
-
-**解决的问题。** 运动控制器可以到达物体附近的多个位置，冻结 VLA 的抓取成功率却会随接管位姿变化。
-
-**主框架。** 执行候选位姿并验证已到达 → 收集冻结策略的抓取结果 → 用交叉注意力融合视觉语言特征、本体状态与候选位姿 → 以分类和成对排序监督训练评分器 → 选择最高分位姿，到达后交给 VLA。
-
-**亮点与局限。** 十个固定 LIBERO-Object 换位场景中，π₀.₅、OpenVLA-OFT 和 GR00T N1.7 对应整任务成功率为 86.2%、55.0%、37.0%（Table 1），优于固定中心交接与直接执行。与历史最佳固定点相比，抓取成功率改善更明确，整任务差异较小。评分器的直接监督来自到达后的抓取，其他接触技能是否也形成可迁移的区域仍需验证。 [论文 v1][handoff] · [项目][handoff-project] · [代码][handoff-code]
-
-### 2.2 VLAs Execute, Code Recovers: 3D Skill Envelopes Bridge the Compositional Gap in Agentic Manipulation（2026，arXiv preprint）
-
-**解决的问题。** 前一技能移动物体后，遗留物可能挡住后一冻结策略的惯用轨迹，即使机器人已归位，或遮掉残留物的视觉信息，也会出现碰撞。
-
-**主框架。** 从成功的单技能试验测量机器人经过的三维体积 → 用 `CHECK` 判断当前障碍物是否侵入技能包络 → 用 `FREE` 寻找可用位置，交给代码控制恢复场景 → 由冻结策略执行技能。
-
-**亮点与局限。** Figure 1–2 的 640 次受控交接中，在归位基础上将残留物恢复原位，成功率提高 10.0 个百分点，碰撞率降至 2.0%。论文报告接缝预测 AUROC 为 0.902，VLM 对照为 0.793，自动组合成功率在 LIBERO-Goal 从 84.0% 提至 91.4%，在 BOSS-44 从 25.7% 提至 60.0%。包络需要成功轨迹来估计，并随底层策略和运动几何变化。 [论文 v2][envelope]
-
-### 2.3 World-as-Prompt: Rewriting Robot Observations for Robust Policy Execution（2026，arXiv preprint）
-
-**解决的问题。** 光照、颜色、传感器噪声与背景纹理可能改变策略收到的图像，即使任务和物理动作需求保持一致。
-
-**主框架。** 部署图像估计深度 → 结合域内参考图和结构化外观描述 → 用 World-to-World 生成模型重写观测 → 冻结 VLA 或世界动作模型（WAM）依据重写后的 RGB 执行。
-
-**亮点与局限。** RoboTwin2.0 Clean2Random、LIBERO-Plus 和 Piper 真机叠布实验中，论文报告不同设置的闭环成功率增益为 10.3–53.3 个百分点。真机三类视觉偏移合计从 6/30 提至 22/30（Table 3）。LIBERO-Plus 的留出轨迹来自翻译器训练已覆盖的配置。深度误差和接触几何失真会削弱效果，翻译器每次策略查询增加约 7–9 秒。 [论文 v2][wap] · [项目][wap-project] · [数据][wap-data] · [代码][wap-code]
-
-### 2.4 Right Goal, Wrong Body: Re-grounding Frozen VLAs under Actuation Shift（2026，arXiv preprint）
-
-**解决的问题。** 控制器参数、坐标系或延迟变化会让同一动作指令产生不同的实际运动，正确的目标理解也可能导向失败。
-
-**主框架。** 用与任务无关的试探动作辨识部署动力学 → 检测动作到运动的映射是否发生偏移 → 触发 ReGround 控制，在尽量贴近冻结 VLA 计划的同时跟踪其预期运动。
-
-**亮点与局限。** 两种 VLA、八项 LIBERO 任务和五类偏移的仿真中，400 ms 延迟条件下，π₀.₅ 的成功率从 16% 恢复至 90%。方法的适用范围取决于动力学辨识与偏移检测的覆盖，真机迁移仍需验证。 [论文 v1][reground] · [项目与代码入口][reground-project]
-
-## 3. 经验、代码与记忆进入闭环
-
-### 3.1 CARE-VLA: Context-Aware Retrieval of Execution Experience for Agentic VLA Planning（2026，arXiv preprint）
-
-**解决的问题。** 整段轨迹或整回合记忆不一定对应当前的局部决策，过多相似记录还会干扰 planner。
-
-**主框架。** 只读的 step-level bank 将每次原语执行与前置上下文、结果、执行前后观测关联起来 → 在决策边界按上下文兼容性过滤 → 融合任务文本和视觉排序 → 约束候选记录来自不同 episode，且下一原语保持多样 → 形成紧凑 Memory Card 供 planner 使用。planner 和 VLA 参数都冻结。
-
-**亮点与局限。** LIBERO-Pro 上 CARE-VLA（Codex）达到 80.3%，对应 Harness VLA（Codex）为 72.1%；RoboTwin C2R 达到 61.6%，对应 Harness VLA（Codex）和 CC 分别为 58.0% 和 58.4%。两种方法都完成的 LIBERO-Pro episode 中，平均原语执行次数减少 8.9%。LIBERO-Pro 经验库含 1,093 条记录，来自 80 个参考 episode。收益依赖参考库覆盖和检索排序，不能直接解释为增加了底层动作能力。 [论文 v1][care]
-
-### 3.2 VLCP: Vision Language Control Policy, Closed-Loop Code Replanning for Robot Manipulation（2026，arXiv preprint）
-
-**解决的问题。** VLM 一次性写出的控制函数是开环的，固定重试或切换子任务没有修改真正失败的控制逻辑。
-
-**主框架。** 冻结 VLM 首次生成短 Python 控制函数 → 每隔 K 步读取多视角 RGB、本体状态和状态差分 → 在当前 episode 内重写控制函数 → 将通过的控制块写入跨 episode 技能库。
-
-**亮点与局限。** 57 个 MuJoCo/RoboVerse 任务中，闭环 pooled success 为 35.1%，每 episode 只询问一次为 3.5%；失败抓取的 within-episode recovery rate 为 27.3%。中位 84% 输入 token 命中缓存，每回合约 10 次紧凑查询。方法把恢复定位到代码层，但多次 VLM 查询和 Python 控制接口增加延迟，证据主要来自仿真。 [论文 v1][vlcp]
-
-### 3.3 ASPIRE: Agentic Skill Discovery for Robotics（2026，arXiv preprint）
-
-**解决的问题。** 机器人程序需要同时处理多模态感知、接触动力学、场景变化和失败恢复，人工修补难以持续复用。
-
-**主框架。** 闭环执行引擎提供感知叠加、抓取候选、轨迹和碰撞反馈 → agent 诊断并生成修复 → evolutionary search 产生多个候选程序并验证 → 将有效修复蒸馏到可复用技能库，跨任务、仿真、真机和 embodiment 累积。
-
-**亮点与局限。** §3.4 的双臂交接成功率从 20% 提至 92%，BEHAVIOR-1K 的导航取收音机任务从 56% 提至 88%。在代表性的未见长任务上，复用技能库达到 31%，对照为 4%。论文另报告使用 Claude Opus 5.5 时在 LIBERO-Pro 的 80 个任务中平均达到 99%。LIBERO-Pro 和 Robosuite 按任务在调试种子上改进程序，再用固定程序评测留出种子。BEHAVIOR-1K 则按执行反馈分块生成代码。 [论文 v2][aspire] · [项目][aspire-project] · [代码][aspire-code]
-
-### 3.4 GigaEvo-Robotics: From Failed Rollouts to Reusable Skills for Long-Horizon Tasks in Simulation and on Real Robots（2026，arXiv preprint）
-
-**解决的问题。** 长时序控制器常在完成多个阶段后才失败，需要保留已有能力，只修改造成失败的部分，并把经验带给后续任务。
-
-**主框架。** coding agent 根据 rollout 反馈修改 RGB/RGB-D 与本体状态闭环控制器 → 父代与子代在相同任务配置上成对评测 → quality-diversity archive 保留不同策略 → 持久库保存可执行技能、文字洞见和完整 planner → 新任务从已有库初始化。
-
-**亮点与局限。** 14 个 BEHAVIOR-1K 任务平均 task-level Q-score 为 0.689，MIKASA-Robo-VLA 90 个任务成功率为 98.36%，RoboMME Original 为 99.63%。作者还展示从仿真到三种真实机器人平台的 real-to-sim-to-real 迁移。完整控制器进化的计算量和候选评测成本仍需结合部署预算解读。 [论文 v1][gigaevo] · [项目][gigaevo-project]
-
-### 3.5 ReSkill: Selective Self-Improvement for Robot Manipulation（2026，arXiv preprint）
-
-**解决的问题。** 组合任务通常只缺少少数能力，整体重写会破坏已成功阶段，也会把临时试验错误写进技能库。
-
-**主框架。** coding agent 根据指令和技能库建立 object-centric task graph → 用节点级执行记录定位失败 → 在任务层调整阶段顺序、交接和恢复路径 → 在技能层改进感知、运动、操作和验证函数 → 候选版本经过全任务评估和 paired comparison 后才采纳。部署阶段不再调用 agent。
-
-**亮点与局限。** 十个 RoboDojo 任务的开发集成功率由 30.0% 提至 86.2%，保留版本在 robustness/model-selection 上为 83.6%；八个真实任务为 62/80（77.5%）。中位 revision 只改三个函数、约 0.5% 程序，后加入任务有 39% 的任务函数复用旧实现。它把搜索和验证预算放在开发期，部署程序无模型 API 调用。83.6% 来自稳健性和版本选择评估，结果随验证与选版协议变化。 [论文 v2][reskill] · [项目][reskill-project]
-
-## 4. 训练组件、部署时智能与策略蒸馏
-
-### 4.1 Harness²: Building Robotic Harnesses with a VLM Harness for Fine-Grained Manipulation（2026，arXiv preprint）
+## 2. Harness²: Building Robotic Harnesses with a VLM Harness for Fine-Grained Manipulation（2026，arXiv preprint）
 
 **解决的问题。** coding agent 可以修改提示、程序和工具库，却不能凭文字补足毫米级感知和高速接触控制。为每个新任务手工建立训练管线又成本很高。
 
@@ -159,23 +47,23 @@ excerpt: "整理冻结 VLA 的任务编排、技能交接、失败恢复、执�
 
 **亮点与局限。** 八个 RoboDojo 精细任务上，平均成功率为 69.0%，逐任务最佳先前结果为 38.5%；真实双臂插入任务中，不用真机示范也超过每任务 100 条真实示范训练的 VLA。它把 harness 从“调用已有能力”推进到“自动构建缺失组件”，但新增的技能训练和 localizer 仍需要仿真与接口支持。 [论文 v2][harness2] · [项目页][harness2-project]
 
-### 4.2 Beyond Static Policies: Deployment-Time Intelligence Across the Execution Timeline of Vision-Language-Action Models（2026，arXiv preprint）
+## 3. Body and Soul: Decoupling Robotic Brain and Policy with RoboHarness-Zero（2026，arXiv preprint）
 
-**解决的问题。** VLA 综述通常围绕模型结构、训练和动作表示，难以描述部署后“如何调用、检查、恢复和更新”对可靠性的影响。
+**解决的问题。** 单项动作熟练的 VLA 仍会选错目标或丢失任务进度。作者关心的是管理规则能否跨任务和底层策略复用，以及介入时会破坏多少原本成功的执行。
 
-**主框架。** 论文提出 deployment-time intelligence 的五类视角：动作前的 thinking，动作生成时的 inference steering and decoding，执行前的 verification，执行中的 adaptation，以及跨步骤和 episode 的 deployment-state reuse。它把部署机制作为贯穿执行时间线的比较轴。
+**主框架。** VLM 规划和监控 → 冻结 VLA 连续控制 → 停滞或目标偏移时改写指令 → 必要时用通用运动原语运行短代码 → 将控制权交还 VLA。每种策略使用接口适配器和自动测得的技能配置。
 
-**亮点与局限。** 这篇综述提供了按执行时机对照方法的术语。同一个系统可能横跨多个环节，例如 Harness VLA 同时涉及动作验证、反馈调整和任务记忆。 [论文 v2][deployment]
+**亮点与局限。** 在 200 个 RoboCasa365 场景中，GPT-6 Astra 版本将 Xiaomi-Robotics-1 的成功率从 57.5% 提至 70.5%，保留 104/115 次原有成功并挽回 37/85 次失败。同一组规则在共享的 50 场景子集上为另外四种冻结策略分别增加 8–10 个百分点。横向迁移的证据来自这个较小的子集，新策略仍需探测技能成功率与耗时。 [论文 v1][robozero] · [项目][robozero-project] · [代码][robozero-code]
 
-### 4.3 InSync: Aligning System 1 and System 2 in Agentic Robotics via Reinforcement Learning（2026，arXiv preprint）
+## 4. ANCHOR: An Executive Runtime Harness for Zero-Shot Vision-Language Navigation and Mobile Manipulation（2026，arXiv preprint）
 
-**解决的问题。** System 2 VLM planner 可能继续依据旧状态发命令，System 1 低层策略已经产生的真实变化没有进入下一轮计划。
+**解决的问题。** 多阶段任务若依靠规划器在对话中记住当前状态、判断视觉定位并直接发出动作，错误目标可能持续影响后续执行。移动操作还要求底盘停留在既避障又允许近距离抓取的位置。
 
-**主框架。** 执行前 world-state verifier 检查命令预期造成的状态变化 → 低层策略执行 → 执行后 verifier 检查下一轮计划是否适应实际状态 → 两阶段结果作为 GRPO reward。verifier 只用于训练，部署时移除。
+**主框架。** VLM 调用类型化语义原语 → 几何模块将图像与地图坐标转换成 3D 目标 → 动作前验证 → 可见性约束下的全身逆运动学或导航 → 动作后审计 → 程序更新任务清单与带不确定性的空间记忆。
 
-**亮点与局限。** EB-ALFRED 中，Qwen3.5-4B 规划器配固定符号技能，从监督微调基线的 63.3% 提至 83.7%（Table 1）。RoboLab-120 中，同一冻结 π₀.₅ 配零样本规划器为 13.9%，配 InSync 训练的规划器为 30.3%（Table 2）。该规划器迁移到 Cosmos3-Nano-Policy 后为 35.8%，对照直接执行为 20.6%（Figure 6）。训练期的规则验证器使用仿真器状态，部署时由规划器根据观测决策。 [论文 v1][insync] · [项目][insync-project] · [代码][insync-code] · [模型与数据][insync-data]
+**亮点与局限。** §IV Table II 的 R2R-CE 未见场景导航中，保持规划器骨干一致，成功率由 48.0% 提至 63.0%，SPL 由 33.57 提至 43.80。五个针对机器人本体改编的 OmniGibson 移动操作任务中，部分完成度平均 q-score 从 26.6% 提至 67.3%，采用 §IV 的表和正文口径，Figure 1 另标基线 27.3%，差异待核实。导航成功率与操作部分完成度各有独立含义。 [论文 v1][anchor]
 
-### 4.4 ATLAS: Agentic Harness for Whole-Body Intelligence from Human Video（2026，arXiv preprint）
+## 5. ATLAS: Agentic Harness for Whole-Body Intelligence from Human Video（2026，arXiv preprint）
 
 **解决的问题。** 人类示范包含导航、抓取和全身协调，直接把视频轨迹交给机器人容易出现几何和执行器不匹配。针对每个任务收集大量机器人示范或训练 VLA/WAM 又成本高。
 
@@ -183,7 +71,7 @@ excerpt: "整理冻结 VLA 的任务编排、技能交接、失败恢复、执�
 
 **亮点与局限。** 真实 humanoid 的三个 floor-pick 任务中，在线修正将成功率从 25% 提至 63%。论文还演示下楼取物再上楼和写字等全身操作，同一个人类视频用于 SIMPLE 的三个仿真任务，分别成功 29/30、28/30 和 30/30（Table 1）。结果仍依赖全身 tracker、affordance 对齐和具体 humanoid 的传感器布局。 [论文 v1][atlas] · [项目][atlas-project]
 
-### 4.5 What Can a VLA Learn from the Agent That Calls It? Task-Level Experience Distillation for Embodied Navigation（2026，arXiv preprint）
+## 6. H2E · What Can a VLA Learn from the Agent That Calls It? Task-Level Experience Distillation for Embodied Navigation（2026，arXiv preprint）
 
 **解决的问题。** LLM planner 可以修复 VLA 导航中的越过目标、停止过早和偏离后不恢复，但每个 episode 调用 planner 会产生 token 成本和延迟。planner 的绕路也不能直接作为 VLA 的正确示范。
 
@@ -191,15 +79,123 @@ excerpt: "整理冻结 VLA 的任务编排、技能交接、失败恢复、执�
 
 **亮点与局限。** 正式场景是 REVERIE-CE 和 NavRAG-CE 导航。REVERIE-CE 上基础 8B VLA 的 SR 35.0%，H2E 一轮 44.9%、两轮 50.6%，相对基础提高 15.6 个百分点；NavRAG-CE 从 21.3% 提至 32.4%，提高 11.1 个百分点。蒸馏后 VLA 不再需要 LLM token，论文报告速度提高 3.7 倍。这些结果的适用范围是两个导航基准的未见场景。 [论文 v4][h2e]
 
-### 4.6 PAT: A Local Physical Agent That Teaches Its Own VLA（2026，arXiv preprint）
+## 7. CARE-VLA · ManipISA · World-as-Prompt
+
+**CARE-VLA: Context-Aware Retrieval of Execution Experience for Agentic VLA Planning（2026，arXiv preprint）**
+
+**解决的问题。** 整段轨迹或整回合记忆不一定对应当前的局部决策，过多相似记录还会干扰 planner。
+
+**主框架。** 只读的 step-level bank 将每次原语执行与前置上下文、结果、执行前后观测关联起来 → 在决策边界按上下文兼容性过滤 → 融合任务文本和视觉排序 → 约束候选记录来自不同 episode，且下一原语保持多样 → 形成紧凑 Memory Card 供 planner 使用。planner 和 VLA 参数都冻结。
+
+**亮点与局限。** LIBERO-Pro 上 CARE-VLA（Codex）达到 80.3%，对应 Harness VLA（Codex）为 72.1%；RoboTwin C2R 达到 61.6%，对应 Harness VLA（Codex）和 CC 分别为 58.0% 和 58.4%。两种方法都完成的 LIBERO-Pro episode 中，平均原语执行次数减少 8.9%。LIBERO-Pro 经验库含 1,093 条记录，来自 80 个参考 episode。收益依赖参考库覆盖和检索排序，不能直接解释为增加了底层动作能力。 [论文 v1][care]
+
+**Lower Cost, Better Actions: ManipISA for Open-Weight Robot Agents（2026，arXiv preprint）**
+
+**解决的问题。** 规划器调用更便宜的模型之后，连续的无效移动和重试仍可能抬高完成一件任务的成本。
+
+**主框架。** LLM 给出几何目标和朝向 → 运行时解算运动并检查实际到达状态 → 每个代码单元最多执行一个改变机器人状态的原语 → 返回新图像和数值反馈供下一轮决策。
+
+**亮点与局限。** RoboDojo 上，DeepSeek Flash/high 配合 ManipISA 达到 32.65% 成功率，DeepSeek Flash direct 为 1.92%，论文引用的 GPT-6 Astra direct 为 22.48%。ManipISA 配合 GPT-6 Astra 达到 57.14%。DeepSeek Flash/high 的每次成功 API 费用为 0.4592 美元，分子计入失败试验的 token 成本。原文评测是仿真，该费用口径覆盖模型调用。 [论文 v1][manipisa] · [代码][manipisa-code]
+
+**World-as-Prompt: Rewriting Robot Observations for Robust Policy Execution（2026，arXiv preprint）**
+
+**解决的问题。** 光照、颜色、传感器噪声与背景纹理可能改变策略收到的图像，即使任务和物理动作需求保持一致。
+
+**主框架。** 部署图像估计深度 → 结合域内参考图和结构化外观描述 → 用 World-to-World 生成模型重写观测 → 冻结 VLA 或世界动作模型（WAM）依据重写后的 RGB 执行。
+
+**亮点与局限。** RoboTwin2.0 Clean2Random、LIBERO-Plus 和 Piper 真机叠布实验中，论文报告不同设置的闭环成功率增益为 10.3–53.3 个百分点。真机三类视觉偏移合计从 6/30 提至 22/30（Table 3）。LIBERO-Plus 的留出轨迹来自翻译器训练已覆盖的配置。深度误差和接触几何失真会削弱效果，翻译器每次策略查询增加约 7–9 秒。 [论文 v2][wap] · [项目][wap-project] · [数据][wap-data] · [代码][wap-code]
+
+## 8. Skill Envelope · VLCP · InSync
+
+**VLAs Execute, Code Recovers: 3D Skill Envelopes Bridge the Compositional Gap in Agentic Manipulation（2026，arXiv preprint）**
+
+**解决的问题。** 前一技能移动物体后，遗留物可能挡住后一冻结策略的惯用轨迹，即使机器人已归位，或遮掉残留物的视觉信息，也会出现碰撞。
+
+**主框架。** 从成功的单技能试验测量机器人经过的三维体积 → 用 `CHECK` 判断当前障碍物是否侵入技能包络 → 用 `FREE` 寻找可用位置，交给代码控制恢复场景 → 由冻结策略执行技能。
+
+**亮点与局限。** Figure 1–2 的 640 次受控交接中，在归位基础上将残留物恢复原位，成功率提高 10.0 个百分点，碰撞率降至 2.0%。论文报告接缝预测 AUROC 为 0.902，VLM 对照为 0.793，自动组合成功率在 LIBERO-Goal 从 84.0% 提至 91.4%，在 BOSS-44 从 25.7% 提至 60.0%。包络需要成功轨迹来估计，并随底层策略和运动几何变化。 [论文 v2][envelope]
+
+**VLCP: Vision Language Control Policy, Closed-Loop Code Replanning for Robot Manipulation（2026，arXiv preprint）**
+
+**解决的问题。** VLM 一次性写出的控制函数是开环的，固定重试或切换子任务没有修改真正失败的控制逻辑。
+
+**主框架。** 冻结 VLM 首次生成短 Python 控制函数 → 每隔 K 步读取多视角 RGB、本体状态和状态差分 → 在当前 episode 内重写控制函数 → 将通过的控制块写入跨 episode 技能库。
+
+**亮点与局限。** 57 个 MuJoCo/RoboVerse 任务中，闭环 pooled success 为 35.1%，每 episode 只询问一次为 3.5%；失败抓取的 within-episode recovery rate 为 27.3%。中位 84% 输入 token 命中缓存，每回合约 10 次紧凑查询。方法把恢复定位到代码层，但多次 VLM 查询和 Python 控制接口增加延迟，证据主要来自仿真。 [论文 v1][vlcp]
+
+**InSync: Aligning System 1 and System 2 in Agentic Robotics via Reinforcement Learning（2026，arXiv preprint）**
+
+**解决的问题。** System 2 VLM planner 可能继续依据旧状态发命令，System 1 低层策略已经产生的真实变化没有进入下一轮计划。
+
+**主框架。** 执行前 world-state verifier 检查命令预期造成的状态变化 → 低层策略执行 → 执行后 verifier 检查下一轮计划是否适应实际状态 → 两阶段结果作为 GRPO reward。verifier 只用于训练，部署时移除。
+
+**亮点与局限。** EB-ALFRED 中，Qwen3.5-4B 规划器配固定符号技能，从监督微调基线的 63.3% 提至 83.7%（Table 1）。RoboLab-120 中，同一冻结 π₀.₅ 配零样本规划器为 13.9%，配 InSync 训练的规划器为 30.3%（Table 2）。该规划器迁移到 Cosmos3-Nano-Policy 后为 35.8%，对照直接执行为 20.6%（Figure 6）。训练期的规则验证器使用仿真器状态，部署时由规划器根据观测决策。 [论文 v1][insync] · [项目][insync-project] · [代码][insync-code] · [模型与数据][insync-data]
+
+## 9. ASPIRE · GigaEvo-Robotics · ReSkill
+
+**ASPIRE: Agentic Skill Discovery for Robotics（2026，arXiv preprint）**
+
+**解决的问题。** 机器人程序需要同时处理多模态感知、接触动力学、场景变化和失败恢复，人工修补难以持续复用。
+
+**主框架。** 闭环执行引擎提供感知叠加、抓取候选、轨迹和碰撞反馈 → agent 诊断并生成修复 → evolutionary search 产生多个候选程序并验证 → 将有效修复蒸馏到可复用技能库，跨任务、仿真、真机和 embodiment 累积。
+
+**亮点与局限。** §3.4 的双臂交接成功率从 20% 提至 92%，BEHAVIOR-1K 的导航取收音机任务从 56% 提至 88%。在代表性的未见长任务上，复用技能库达到 31%，对照为 4%。论文另报告使用 Claude Opus 5.5 时在 LIBERO-Pro 的 80 个任务中平均达到 99%。LIBERO-Pro 和 Robosuite 按任务在调试种子上改进程序，再用固定程序评测留出种子。BEHAVIOR-1K 则按执行反馈分块生成代码。 [论文 v2][aspire] · [项目][aspire-project] · [代码][aspire-code]
+
+**GigaEvo-Robotics: From Failed Rollouts to Reusable Skills for Long-Horizon Tasks in Simulation and on Real Robots（2026，arXiv preprint）**
+
+**解决的问题。** 长时序控制器常在完成多个阶段后才失败，需要保留已有能力，只修改造成失败的部分，并把经验带给后续任务。
+
+**主框架。** coding agent 根据 rollout 反馈修改 RGB/RGB-D 与本体状态闭环控制器 → 父代与子代在相同任务配置上成对评测 → quality-diversity archive 保留不同策略 → 持久库保存可执行技能、文字洞见和完整 planner → 新任务从已有库初始化。
+
+**亮点与局限。** 14 个 BEHAVIOR-1K 任务平均 task-level Q-score 为 0.689，MIKASA-Robo-VLA 90 个任务成功率为 98.36%，RoboMME Original 为 99.63%。作者还展示从仿真到三种真实机器人平台的 real-to-sim-to-real 迁移。完整控制器进化的计算量和候选评测成本仍需结合部署预算解读。 [论文 v1][gigaevo] · [项目][gigaevo-project]
+
+**ReSkill: Selective Self-Improvement for Robot Manipulation（2026，arXiv preprint）**
+
+**解决的问题。** 组合任务通常只缺少少数能力，整体重写会破坏已成功阶段，也会把临时试验错误写进技能库。
+
+**主框架。** coding agent 根据指令和技能库建立 object-centric task graph → 用节点级执行记录定位失败 → 在任务层调整阶段顺序、交接和恢复路径 → 在技能层改进感知、运动、操作和验证函数 → 候选版本经过全任务评估和 paired comparison 后才采纳。部署阶段不再调用 agent。
+
+**亮点与局限。** 十个 RoboDojo 任务的开发集成功率由 30.0% 提至 86.2%，保留版本在 robustness/model-selection 上为 83.6%；八个真实任务为 62/80（77.5%）。中位 revision 只改三个函数、约 0.5% 程序，后加入任务有 39% 的任务函数复用旧实现。它把搜索和验证预算放在开发期，部署程序无模型 API 调用。83.6% 来自稳健性和版本选择评估，结果随验证与选版协议变化。 [论文 v2][reskill] · [项目][reskill-project]
+
+## 10. Beyond Static Policies: Deployment-Time Intelligence Across the Execution Timeline of Vision-Language-Action Models（2026，arXiv preprint）
+
+**解决的问题。** VLA 综述通常围绕模型结构、训练和动作表示，难以描述部署后“如何调用、检查、恢复和更新”对可靠性的影响。
+
+**主框架。** 论文提出 deployment-time intelligence 的五类视角：动作前的 thinking，动作生成时的 inference steering and decoding，执行前的 verification，执行中的 adaptation，以及跨步骤和 episode 的 deployment-state reuse。它把部署机制作为贯穿执行时间线的比较轴。
+
+**亮点与局限。** 这篇综述提供了按执行时机对照方法的术语。[论文 v2][deployment]
+
+## 11. Where Should VLA Policies Take Over? Learning Capability Regions for Handoff State Selection（2026，arXiv preprint）
+
+**解决的问题。** 运动控制器可以到达物体附近的多个位置，冻结 VLA 的抓取成功率却会随接管位姿变化。
+
+**主框架。** 执行候选位姿并验证已到达 → 收集冻结策略的抓取结果 → 用交叉注意力融合视觉语言特征、本体状态与候选位姿 → 以分类和成对排序监督训练评分器 → 选择最高分位姿，到达后交给 VLA。
+
+**亮点与局限。** 十个固定 LIBERO-Object 换位场景中，π₀.₅、OpenVLA-OFT 和 GR00T N1.7 对应整任务成功率为 86.2%、55.0%、37.0%（Table 1），优于固定中心交接与直接执行。与历史最佳固定点相比，抓取成功率改善更明确，整任务差异较小。评分器的直接监督来自到达后的抓取，其他接触技能是否也形成可迁移的区域仍需验证。 [论文 v1][handoff] · [项目][handoff-project] · [代码][handoff-code]
+
+## 12. SCAR: Stage-Contracted Adaptation and Refinement of Executable Code Policies for Robot Manipulation（2026，arXiv preprint）
+
+**解决的问题。** 上一阶段达到局部目标后，夹爪可能尚未释放，物体可能尚未稳定，下一阶段的物理执行条件仍未满足。
+
+**主框架。** 技能注册表包含代码、类型化接口与状态谓词 → 阶段回执记录已验证的子目标 → 读取当前状态检查夹爪、物体归属和场景稳定性 → 执行记录保留进度与预算 → 从当前状态重规划受阻的后续阶段。
+
+**亮点与局限。** RoboDojo-Sim 的 6,300 次初始试验中，针对技能和提示的修改配合选择性近成功重启，将宏平均成功率从 34.37% 提至 36.12%，增加 111 次成功（Table 2–3）。双臂 Cobot Magic 的 0/10 到 8/10 在人工引导的预评估改进后取得。论文还展示从单次遥操作示范得到按布局参数化的轨迹生成器。仿真数字包含重启收益，真机结果依赖前期改进。 [论文 v1][scar]
+
+## 13. Right Goal, Wrong Body: Re-grounding Frozen VLAs under Actuation Shift（2026，arXiv preprint）
+
+**解决的问题。** 控制器参数、坐标系或延迟变化会让同一动作指令产生不同的实际运动，正确的目标理解也可能导向失败。
+
+**主框架。** 用与任务无关的试探动作辨识部署动力学 → 检测动作到运动的映射是否发生偏移 → 触发 ReGround 控制，在尽量贴近冻结 VLA 计划的同时跟踪其预期运动。
+
+**亮点与局限。** 两种 VLA、八项 LIBERO 任务和五类偏移的仿真中，400 ms 延迟条件下，π₀.₅ 的成功率从 16% 恢复至 90%。方法的适用范围取决于动力学辨识与偏移检测的覆盖，真机迁移仍需验证。 [论文 v1][reground] · [项目与代码入口][reground-project]
+
+## 14. PAT: A Local Physical Agent That Teaches Its Own VLA（2026，arXiv preprint）
 
 **解决的问题。** VLA 接收到 orchestrator 的子目标后，可能还没有训练过这种指令形式；简单微调又可能损害原有整体成功率。云端 orchestrator 还带来成本与隐私问题。
 
 **主框架。** 先将云端 orchestrator 的成功调用蒸馏为本地 VLM → 用本地 orchestrator 给冻结 VLA 逐阶段下达子目标 → 仅保留完全由 VLA 完成且通过 simulator 或本地 VLM 检查的 episode → 将这些自举 episode 与 DROID 混合微调 VLA。收集阶段与部署阶段使用同一个已蒸馏的本地调度器，部署时换用微调后的 VLA。
 
 **亮点与局限。** 八个 benchmark、三个 simulator 上，PAT 相对 VLA alone 的最高增益为 21.5 个百分点。同一个 distilled orchestrator 下，self-bootstrapping 在新生成任务上相对冻结 VLA 提高 8.0–13.1 个百分点，没有 simulator success signal 时仍提高 7.8 个百分点。方法依赖成功过滤器和任务生成器，若检查器偏差持续存在，蒸馏数据会放大错误。 [论文 v1][pat] · [项目][pat-project]
-
-## 5. 来源
 
 [harness]: https://arxiv.org/pdf/2607.08448v5
 [harness-project]: https://harnessvla.github.io/
