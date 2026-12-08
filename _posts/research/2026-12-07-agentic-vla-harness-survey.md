@@ -1,7 +1,7 @@
 ---
 layout: post
 lang: zh-CN
-title: "机器人 Harness：任务编排、动作执行与经验改进文献调研"
+title: "机器人 Harness 文献调研"
 date: 2026-12-07
 author: Keith
 categories: research
