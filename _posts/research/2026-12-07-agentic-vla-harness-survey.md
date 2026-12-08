@@ -8,14 +8,18 @@ categories: research
 tags: [VLA, VLM, Robot Harness, 机器人操作, 具身导航, 文献调研]
 toc: true
 toc_depth: 3
-excerpt: "整理冻结 VLA 的任务编排、技能交接、失败恢复、执行经验复用与策略训练的 14 项文献记录。"
+excerpt: "按下一步决策、动作落地和经验改进三类职责整理 14 项 VLA Harness 相关文献。"
 ---
 
 把一个已经训练好的视觉语言动作模型（VLA）接入机器人后，仍要决定它该操作哪个物体、从什么状态开始接管、如何确认动作完成，以及失败后怎样恢复。在本文中，harness 指连接规划器、执行器和环境反馈的运行时框架。以桌面分拣为例，规划器可以先确认目标和容器，由几何控制器把机械臂移到合适的抓取位置，再调用冻结 VLA 完成接触操作。抓取结束后，系统检查物体是否已被夹住，再决定搬运或重新摆位。
 
-本文按原清单顺序整理 14 项文献记录。第 7–9 项分别收录同一编号下列出的三项工作。实验数字沿用对应论文版本及其评测口径。
+本文按 Harness 的职责分成三类。第 7–9 项分别收录同一编号下列出的三项工作，因此每个编号仍对应原清单中的一项。实验数字沿用对应论文版本及其评测口径。
 
-## 1. Harness VLA: Steering Frozen VLAs into Reliable Manipulation Primitives via Memory-Guided Agents（2026，arXiv preprint）
+## 一、下一步做什么
+
+这一类关注任务理解、目标选择、阶段组织和规划器如何调用机器人能力。它回答的是机器人在当前状态下应该先做什么。
+
+### 1. Harness VLA: Steering Frozen VLAs into Reliable Manipulation Primitives via Memory-Guided Agents（2026，arXiv preprint）
 
 **解决的问题。** 冻结 VLA 擅长熟悉的局部接触操作，但当目标改绑、物体换位或任务需要多个技能串联时，直接执行整条轨迹容易沿用训练时的行为。解析控制原语适合自由空间运动、摆位和释放，在不规则抓取、受限放置和关节物体操作中则有不同的能力边界。
 
@@ -39,15 +43,7 @@ excerpt: "整理冻结 VLA 的任务编排、技能交接、失败恢复、执�
 
 [论文 v5 PDF][harness] · [项目主页][harness-project] · [RPent 代码][harness-code]
 
-## 2. Harness²: Building Robotic Harnesses with a VLM Harness for Fine-Grained Manipulation（2026，arXiv preprint）
-
-**解决的问题。** coding agent 可以修改提示、程序和工具库，却不能凭文字补足毫米级感知和高速接触控制。为每个新任务手工建立训练管线又成本很高。
-
-**主框架。** coding agent 读取一份任务无关的方法说明 → 自动为 VLM 无法精确控制的阶段建立由 RL expert 提供的 visuomotor skill → 为 VLM 无法精确感知的阶段建立 visual localizer → 由 VLM harness 编排这些组件和原有技能。
-
-**亮点与局限。** 八个 RoboDojo 精细任务上，平均成功率为 69.0%，逐任务最佳先前结果为 38.5%；真实双臂插入任务中，不用真机示范也超过每任务 100 条真实示范训练的 VLA。它把 harness 从“调用已有能力”推进到“自动构建缺失组件”，但新增的技能训练和 localizer 仍需要仿真与接口支持。 [论文 v2][harness2] · [项目页][harness2-project]
-
-## 3. Body and Soul: Decoupling Robotic Brain and Policy with RoboHarness-Zero（2026，arXiv preprint）
+### 3. Body and Soul: Decoupling Robotic Brain and Policy with RoboHarness-Zero（2026，arXiv preprint）
 
 **解决的问题。** 单项动作熟练的 VLA 仍会选错目标或丢失任务进度。作者关心的是管理规则能否跨任务和底层策略复用，以及介入时会破坏多少原本成功的执行。
 
@@ -55,7 +51,7 @@ excerpt: "整理冻结 VLA 的任务编排、技能交接、失败恢复、执�
 
 **亮点与局限。** 在 200 个 RoboCasa365 场景中，GPT-6 Astra 版本将 Xiaomi-Robotics-1 的成功率从 57.5% 提至 70.5%，保留 104/115 次原有成功并挽回 37/85 次失败。同一组规则在共享的 50 场景子集上为另外四种冻结策略分别增加 8–10 个百分点。横向迁移的证据来自这个较小的子集，新策略仍需探测技能成功率与耗时。 [论文 v1][robozero] · [项目][robozero-project] · [代码][robozero-code]
 
-## 4. ANCHOR: An Executive Runtime Harness for Zero-Shot Vision-Language Navigation and Mobile Manipulation（2026，arXiv preprint）
+### 4. ANCHOR: An Executive Runtime Harness for Zero-Shot Vision-Language Navigation and Mobile Manipulation（2026，arXiv preprint）
 
 **解决的问题。** 多阶段任务若依靠规划器在对话中记住当前状态、判断视觉定位并直接发出动作，错误目标可能持续影响后续执行。移动操作还要求底盘停留在既避障又允许近距离抓取的位置。
 
@@ -63,7 +59,7 @@ excerpt: "整理冻结 VLA 的任务编排、技能交接、失败恢复、执�
 
 **亮点与局限。** §IV Table II 的 R2R-CE 未见场景导航中，保持规划器骨干一致，成功率由 48.0% 提至 63.0%，SPL 由 33.57 提至 43.80。五个针对机器人本体改编的 OmniGibson 移动操作任务中，部分完成度平均 q-score 从 26.6% 提至 67.3%，采用 §IV 的表和正文口径，Figure 1 另标基线 27.3%，差异待核实。导航成功率与操作部分完成度各有独立含义。 [论文 v1][anchor]
 
-## 5. ATLAS: Agentic Harness for Whole-Body Intelligence from Human Video（2026，arXiv preprint）
+### 5. ATLAS: Agentic Harness for Whole-Body Intelligence from Human Video（2026，arXiv preprint）
 
 **解决的问题。** 人类示范包含导航、抓取和全身协调，直接把视频轨迹交给机器人容易出现几何和执行器不匹配。针对每个任务收集大量机器人示范或训练 VLA/WAM 又成本高。
 
@@ -71,15 +67,28 @@ excerpt: "整理冻结 VLA 的任务编排、技能交接、失败恢复、执�
 
 **亮点与局限。** 真实 humanoid 的三个 floor-pick 任务中，在线修正将成功率从 25% 提至 63%。论文还演示下楼取物再上楼和写字等全身操作，同一个人类视频用于 SIMPLE 的三个仿真任务，分别成功 29/30、28/30 和 30/30（Table 1）。结果仍依赖全身 tracker、affordance 对齐和具体 humanoid 的传感器布局。 [论文 v1][atlas] · [项目][atlas-project]
 
-## 6. H2E · What Can a VLA Learn from the Agent That Calls It? Task-Level Experience Distillation for Embodied Navigation（2026，arXiv preprint）
+### 10. Beyond Static Policies: Deployment-Time Intelligence Across the Execution Timeline of Vision-Language-Action Models（2026，arXiv preprint）
 
-**解决的问题。** LLM planner 可以修复 VLA 导航中的越过目标、停止过早和偏离后不恢复，但每个 episode 调用 planner 会产生 token 成本和延迟。planner 的绕路也不能直接作为 VLA 的正确示范。
+**解决的问题。** VLA 综述通常围绕模型结构、训练和动作表示，难以描述部署后“如何调用、检查、恢复和更新”对可靠性的影响。
 
-**主框架。** 保留到达目标的 agent session → 将其中的运动统一标为原任务的 VLA action → 屏蔽远离目标的步骤 → 将靠近目标的状态标为 end → 用 LoRA 训练 VLA → 测试时移除 LLM。它明确针对导航中的任务级标签、进度掩码和终点标签。
+**主框架。** 论文提出 deployment-time intelligence 的五类视角：动作前的 thinking，动作生成时的 inference steering and decoding，执行前的 verification，执行中的 adaptation，以及跨步骤和 episode 的 deployment-state reuse。它把部署机制作为贯穿执行时间线的比较轴。
 
-**亮点与局限。** 正式场景是 REVERIE-CE 和 NavRAG-CE 导航。REVERIE-CE 上基础 8B VLA 的 SR 35.0%，H2E 一轮 44.9%、两轮 50.6%，相对基础提高 15.6 个百分点；NavRAG-CE 从 21.3% 提至 32.4%，提高 11.1 个百分点。蒸馏后 VLA 不再需要 LLM token，论文报告速度提高 3.7 倍。这些结果的适用范围是两个导航基准的未见场景。 [论文 v4][h2e]
+**亮点与局限。** 这篇综述提供了按执行时机对照方法的术语。[论文 v2][deployment]
 
-## 7. CARE-VLA · ManipISA · World-as-Prompt
+
+## 二、这一动作怎么落地
+
+这一类关注观测适配、技能交接、动作执行、状态验证和失败恢复。它回答的是选定动作如何在具体机器人和当前场景中可靠完成。
+
+### 2. Harness²: Building Robotic Harnesses with a VLM Harness for Fine-Grained Manipulation（2026，arXiv preprint）
+
+**解决的问题。** coding agent 可以修改提示、程序和工具库，却不能凭文字补足毫米级感知和高速接触控制。为每个新任务手工建立训练管线又成本很高。
+
+**主框架。** coding agent 读取一份任务无关的方法说明 → 自动为 VLM 无法精确控制的阶段建立由 RL expert 提供的 visuomotor skill → 为 VLM 无法精确感知的阶段建立 visual localizer → 由 VLM harness 编排这些组件和原有技能。
+
+**亮点与局限。** 八个 RoboDojo 精细任务上，平均成功率为 69.0%，逐任务最佳先前结果为 38.5%；真实双臂插入任务中，不用真机示范也超过每任务 100 条真实示范训练的 VLA。它把 harness 从“调用已有能力”推进到“自动构建缺失组件”，但新增的技能训练和 localizer 仍需要仿真与接口支持。 [论文 v2][harness2] · [项目页][harness2-project]
+
+### 7. CARE-VLA · ManipISA · World-as-Prompt
 
 **CARE-VLA: Context-Aware Retrieval of Execution Experience for Agentic VLA Planning（2026，arXiv preprint）**
 
@@ -105,7 +114,7 @@ excerpt: "整理冻结 VLA 的任务编排、技能交接、失败恢复、执�
 
 **亮点与局限。** RoboTwin2.0 Clean2Random、LIBERO-Plus 和 Piper 真机叠布实验中，论文报告不同设置的闭环成功率增益为 10.3–53.3 个百分点。真机三类视觉偏移合计从 6/30 提至 22/30（Table 3）。LIBERO-Plus 的留出轨迹来自翻译器训练已覆盖的配置。深度误差和接触几何失真会削弱效果，翻译器每次策略查询增加约 7–9 秒。 [论文 v2][wap] · [项目][wap-project] · [数据][wap-data] · [代码][wap-code]
 
-## 8. Skill Envelope · VLCP · InSync
+### 8. Skill Envelope · VLCP · InSync
 
 **VLAs Execute, Code Recovers: 3D Skill Envelopes Bridge the Compositional Gap in Agentic Manipulation（2026，arXiv preprint）**
 
@@ -131,7 +140,44 @@ excerpt: "整理冻结 VLA 的任务编排、技能交接、失败恢复、执�
 
 **亮点与局限。** EB-ALFRED 中，Qwen3.5-4B 规划器配固定符号技能，从监督微调基线的 63.3% 提至 83.7%（Table 1）。RoboLab-120 中，同一冻结 π₀.₅ 配零样本规划器为 13.9%，配 InSync 训练的规划器为 30.3%（Table 2）。该规划器迁移到 Cosmos3-Nano-Policy 后为 35.8%，对照直接执行为 20.6%（Figure 6）。训练期的规则验证器使用仿真器状态，部署时由规划器根据观测决策。 [论文 v1][insync] · [项目][insync-project] · [代码][insync-code] · [模型与数据][insync-data]
 
-## 9. ASPIRE · GigaEvo-Robotics · ReSkill
+### 11. Where Should VLA Policies Take Over? Learning Capability Regions for Handoff State Selection（2026，arXiv preprint）
+
+**解决的问题。** 运动控制器可以到达物体附近的多个位置，冻结 VLA 的抓取成功率却会随接管位姿变化。
+
+**主框架。** 执行候选位姿并验证已到达 → 收集冻结策略的抓取结果 → 用交叉注意力融合视觉语言特征、本体状态与候选位姿 → 以分类和成对排序监督训练评分器 → 选择最高分位姿，到达后交给 VLA。
+
+**亮点与局限。** 十个固定 LIBERO-Object 换位场景中，π₀.₅、OpenVLA-OFT 和 GR00T N1.7 对应整任务成功率为 86.2%、55.0%、37.0%（Table 1），优于固定中心交接与直接执行。与历史最佳固定点相比，抓取成功率改善更明确，整任务差异较小。评分器的直接监督来自到达后的抓取，其他接触技能是否也形成可迁移的区域仍需验证。 [论文 v1][handoff] · [项目][handoff-project] · [代码][handoff-code]
+
+### 12. SCAR: Stage-Contracted Adaptation and Refinement of Executable Code Policies for Robot Manipulation（2026，arXiv preprint）
+
+**解决的问题。** 上一阶段达到局部目标后，夹爪可能尚未释放，物体可能尚未稳定，下一阶段的物理执行条件仍未满足。
+
+**主框架。** 技能注册表包含代码、类型化接口与状态谓词 → 阶段回执记录已验证的子目标 → 读取当前状态检查夹爪、物体归属和场景稳定性 → 执行记录保留进度与预算 → 从当前状态重规划受阻的后续阶段。
+
+**亮点与局限。** RoboDojo-Sim 的 6,300 次初始试验中，针对技能和提示的修改配合选择性近成功重启，将宏平均成功率从 34.37% 提至 36.12%，增加 111 次成功（Table 2–3）。双臂 Cobot Magic 的 0/10 到 8/10 在人工引导的预评估改进后取得。论文还展示从单次遥操作示范得到按布局参数化的轨迹生成器。仿真数字包含重启收益，真机结果依赖前期改进。 [论文 v1][scar]
+
+### 13. Right Goal, Wrong Body: Re-grounding Frozen VLAs under Actuation Shift（2026，arXiv preprint）
+
+**解决的问题。** 控制器参数、坐标系或延迟变化会让同一动作指令产生不同的实际运动，正确的目标理解也可能导向失败。
+
+**主框架。** 用与任务无关的试探动作辨识部署动力学 → 检测动作到运动的映射是否发生偏移 → 触发 ReGround 控制，在尽量贴近冻结 VLA 计划的同时跟踪其预期运动。
+
+**亮点与局限。** 两种 VLA、八项 LIBERO 任务和五类偏移的仿真中，400 ms 延迟条件下，π₀.₅ 的成功率从 16% 恢复至 90%。方法的适用范围取决于动力学辨识与偏移检测的覆盖，真机迁移仍需验证。 [论文 v1][reground] · [项目与代码入口][reground-project]
+
+
+## 三、做过之后怎么变强
+
+这一类关注执行经验的检索、技能的改进以及把 agent 的能力蒸馏回 VLA。它回答的是一次执行结束后，系统如何减少下一次的失败。
+
+### 6. H2E · What Can a VLA Learn from the Agent That Calls It? Task-Level Experience Distillation for Embodied Navigation（2026，arXiv preprint）
+
+**解决的问题。** LLM planner 可以修复 VLA 导航中的越过目标、停止过早和偏离后不恢复，但每个 episode 调用 planner 会产生 token 成本和延迟。planner 的绕路也不能直接作为 VLA 的正确示范。
+
+**主框架。** 保留到达目标的 agent session → 将其中的运动统一标为原任务的 VLA action → 屏蔽远离目标的步骤 → 将靠近目标的状态标为 end → 用 LoRA 训练 VLA → 测试时移除 LLM。它明确针对导航中的任务级标签、进度掩码和终点标签。
+
+**亮点与局限。** 正式场景是 REVERIE-CE 和 NavRAG-CE 导航。REVERIE-CE 上基础 8B VLA 的 SR 35.0%，H2E 一轮 44.9%、两轮 50.6%，相对基础提高 15.6 个百分点；NavRAG-CE 从 21.3% 提至 32.4%，提高 11.1 个百分点。蒸馏后 VLA 不再需要 LLM token，论文报告速度提高 3.7 倍。这些结果的适用范围是两个导航基准的未见场景。 [论文 v4][h2e]
+
+### 9. ASPIRE · GigaEvo-Robotics · ReSkill
 
 **ASPIRE: Agentic Skill Discovery for Robotics（2026，arXiv preprint）**
 
@@ -157,39 +203,7 @@ excerpt: "整理冻结 VLA 的任务编排、技能交接、失败恢复、执�
 
 **亮点与局限。** 十个 RoboDojo 任务的开发集成功率由 30.0% 提至 86.2%，保留版本在 robustness/model-selection 上为 83.6%；八个真实任务为 62/80（77.5%）。中位 revision 只改三个函数、约 0.5% 程序，后加入任务有 39% 的任务函数复用旧实现。它把搜索和验证预算放在开发期，部署程序无模型 API 调用。83.6% 来自稳健性和版本选择评估，结果随验证与选版协议变化。 [论文 v2][reskill] · [项目][reskill-project]
 
-## 10. Beyond Static Policies: Deployment-Time Intelligence Across the Execution Timeline of Vision-Language-Action Models（2026，arXiv preprint）
-
-**解决的问题。** VLA 综述通常围绕模型结构、训练和动作表示，难以描述部署后“如何调用、检查、恢复和更新”对可靠性的影响。
-
-**主框架。** 论文提出 deployment-time intelligence 的五类视角：动作前的 thinking，动作生成时的 inference steering and decoding，执行前的 verification，执行中的 adaptation，以及跨步骤和 episode 的 deployment-state reuse。它把部署机制作为贯穿执行时间线的比较轴。
-
-**亮点与局限。** 这篇综述提供了按执行时机对照方法的术语。[论文 v2][deployment]
-
-## 11. Where Should VLA Policies Take Over? Learning Capability Regions for Handoff State Selection（2026，arXiv preprint）
-
-**解决的问题。** 运动控制器可以到达物体附近的多个位置，冻结 VLA 的抓取成功率却会随接管位姿变化。
-
-**主框架。** 执行候选位姿并验证已到达 → 收集冻结策略的抓取结果 → 用交叉注意力融合视觉语言特征、本体状态与候选位姿 → 以分类和成对排序监督训练评分器 → 选择最高分位姿，到达后交给 VLA。
-
-**亮点与局限。** 十个固定 LIBERO-Object 换位场景中，π₀.₅、OpenVLA-OFT 和 GR00T N1.7 对应整任务成功率为 86.2%、55.0%、37.0%（Table 1），优于固定中心交接与直接执行。与历史最佳固定点相比，抓取成功率改善更明确，整任务差异较小。评分器的直接监督来自到达后的抓取，其他接触技能是否也形成可迁移的区域仍需验证。 [论文 v1][handoff] · [项目][handoff-project] · [代码][handoff-code]
-
-## 12. SCAR: Stage-Contracted Adaptation and Refinement of Executable Code Policies for Robot Manipulation（2026，arXiv preprint）
-
-**解决的问题。** 上一阶段达到局部目标后，夹爪可能尚未释放，物体可能尚未稳定，下一阶段的物理执行条件仍未满足。
-
-**主框架。** 技能注册表包含代码、类型化接口与状态谓词 → 阶段回执记录已验证的子目标 → 读取当前状态检查夹爪、物体归属和场景稳定性 → 执行记录保留进度与预算 → 从当前状态重规划受阻的后续阶段。
-
-**亮点与局限。** RoboDojo-Sim 的 6,300 次初始试验中，针对技能和提示的修改配合选择性近成功重启，将宏平均成功率从 34.37% 提至 36.12%，增加 111 次成功（Table 2–3）。双臂 Cobot Magic 的 0/10 到 8/10 在人工引导的预评估改进后取得。论文还展示从单次遥操作示范得到按布局参数化的轨迹生成器。仿真数字包含重启收益，真机结果依赖前期改进。 [论文 v1][scar]
-
-## 13. Right Goal, Wrong Body: Re-grounding Frozen VLAs under Actuation Shift（2026，arXiv preprint）
-
-**解决的问题。** 控制器参数、坐标系或延迟变化会让同一动作指令产生不同的实际运动，正确的目标理解也可能导向失败。
-
-**主框架。** 用与任务无关的试探动作辨识部署动力学 → 检测动作到运动的映射是否发生偏移 → 触发 ReGround 控制，在尽量贴近冻结 VLA 计划的同时跟踪其预期运动。
-
-**亮点与局限。** 两种 VLA、八项 LIBERO 任务和五类偏移的仿真中，400 ms 延迟条件下，π₀.₅ 的成功率从 16% 恢复至 90%。方法的适用范围取决于动力学辨识与偏移检测的覆盖，真机迁移仍需验证。 [论文 v1][reground] · [项目与代码入口][reground-project]
-
-## 14. PAT: A Local Physical Agent That Teaches Its Own VLA（2026，arXiv preprint）
+### 14. PAT: A Local Physical Agent That Teaches Its Own VLA（2026，arXiv preprint）
 
 **解决的问题。** VLA 接收到 orchestrator 的子目标后，可能还没有训练过这种指令形式；简单微调又可能损害原有整体成功率。云端 orchestrator 还带来成本与隐私问题。
 
