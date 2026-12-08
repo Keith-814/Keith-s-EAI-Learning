@@ -1,7 +1,7 @@
 ---
 layout: post
 lang: zh-CN
-title: "机器人 Harness 文献调研"
+title: "具身智能 Harness 文献调研"
 date: 2026-12-07
 author: Keith
 categories: research
