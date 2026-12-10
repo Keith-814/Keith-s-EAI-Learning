@@ -67,7 +67,7 @@ CaPtain 先让 Qwen3.5-4B 在目标 harness 内通过监督微调（SFT）学习
 
 Fast-RUA 用 3D 感知工具承担物体定位和几何测量，再让模型在持久化 Python 会话里组合感知和控制调用。研究从 Qwen3.8-27B 出发，先用 GPT-6 Astra 在仿真中生成的简短推理与代码轨迹做 SFT，并混合通用视觉问答数据，随后在 LIBERO 上做在线强化学习。
 
-论文的 LIBERO **训练曲线**在 30 次 RL 更新后达到 **88.76%**。在独立的 RoboLab-120 仿真实验中，带相同工具框架的基座、SFT 和 SFT+RL 模型依次达到 **20.0%、42.1%、50.8%**。真机评测使用另一个在 SFT 阶段加入 RoboLab 仿真轨迹的检查点，在 Franka Research 3 上对五项未见真机任务各试十次，成功 **35/50（70%）**，同框架下基座模型为 **9/50（18%）**。论文的亚秒延迟计自提交观测到收到完整工具调用，整项任务还包含机器人运动和多轮交互。 [论文 v2，§3、§4.2–4.4、图 5、表 2][fastrua]
+论文的 LIBERO **训练曲线**在 30 次 RL 更新后达到 **88.76%**。在独立的 RoboLab-120 仿真实验中，带相同工具框架的基座、SFT 和 SFT+RL 模型依次达到 **20.0%、42.1%、50.8%**。真机评测使用另一个在 SFT 阶段加入 RoboLab 仿真轨迹的检查点，在 Franka Research 3 上对五项未见真机任务各试十次，成功 **35/50（70%）**，同框架下基座模型为 **9/50（18%）**。论文的亚秒延迟计自提交观测到收到完整工具调用，整项任务还包含机器人运动和多轮交互。 [论文 v2，§3、§4.2–4.4、图 5、表 2][fastrua] · [官方源码][fastrua-code]
 
 ### 9. Neso: Unlocking Robot-Use Capability in LLMs Efficiently via Reinforcement Learning（2026，arXiv preprint）
 
@@ -127,6 +127,7 @@ Kinex 通过模块化 ROS 2 设备接口、持久 Python 执行环境和技能�
 [captain]: https://arxiv.org/abs/2610.40799v2
 [captain-project]: https://waltstephen.github.io/captain/
 [fastrua]: https://arxiv.org/abs/2612.06021v2
+[fastrua-code]: https://github.com/roboterax/Fast-RUA
 [neso]: https://arxiv.org/abs/2612.02557v1
 [pyrua-rsi]: https://github.com/DAGroup-PKU/PyRUA-Lean/tree/main/integrations/xpolicylab/PyRUA_RSI
 [pyrua-rsi-results]: https://github.com/DAGroup-PKU/PyRUA-Lean/blob/1bc5df91216b33c4860625331168cf65c14e7e21/integrations/xpolicylab/evaluation/robodojo_summary_rsi.md
