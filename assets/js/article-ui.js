@@ -179,10 +179,12 @@
 
       anchor.addEventListener('click', function (event) {
         event.preventDefault();
-        var url = window.location.origin + window.location.pathname + window.location.search + '#' + heading.id;
+        var url = new URL(window.location.href);
+        url.searchParams.delete('theme-v');
+        url.hash = heading.id;
         window.history.pushState(null, '', '#' + heading.id);
         heading.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-        copyText(url).then(function () {
+        copyText(url.href).then(function () {
           anchor.classList.add('is-copied');
           anchor.setAttribute('aria-label', label('链接已复制'));
           window.setTimeout(function () {

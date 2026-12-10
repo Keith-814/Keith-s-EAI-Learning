@@ -28,14 +28,14 @@ layout: default
 <div class="pagination">
   {% if page.previous.url %}
     <span class="prev" >
-      <a href="{{ site.url }}{{ site.baseurl }}{{ page.previous.url }}">
+      <a href="{{ page.previous.url | relative_url }}?theme-v={{ site.theme_revision }}">
         ← {{ ui.previous }}
       </a>
     </span>
   {% endif %}
   {% if page.next.url %}
     <span class="next" >
-      <a href="{{ site.url }}{{ site.baseurl }}{{ page.next.url }}">
+      <a href="{{ page.next.url | relative_url }}?theme-v={{ site.theme_revision }}">
         {{ ui.next }} →
       </a>
     </span>

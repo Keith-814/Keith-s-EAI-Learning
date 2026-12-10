@@ -4,6 +4,7 @@ lang: zh-CN
 timezone: Asia/Shanghai
 url: "https://keith-814.github.io"
 baseurl: "/Keith-s-EAI-Learning"
+theme_revision: 2
 repository: "Keith-814/Keith-s-EAI-Learning"
 source_repository: "https://github.com/TingdeLiu/tingdeliu.github.io"
 avatar: "/assets/robot.svg"
