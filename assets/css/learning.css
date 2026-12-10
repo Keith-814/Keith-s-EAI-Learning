@@ -1,17 +1,4 @@
 /* Personal reading space. Loaded after the shared Jekyll styles. */
-:root {
-  color-scheme: light;
-  --paper: #fff;
-  --panel: #f6f8fb;
-  --ink: #1e293b;
-  --prose: #475569;
-  --muted: #64748b;
-  --rule: #e5eaf0;
-  --accent: #3568a5;
-  --selection: #dceafa;
-  --code-bg: #f4f7fb;
-  --code-inline: #385f8f;
-}
 html { background: var(--paper); }
 body.article-page { background: var(--paper); }
 .article-page .article-masthead {
@@ -47,7 +34,7 @@ body.article-page { background: var(--paper); }
 .article-page.home-index-page .container { max-width: 960px; padding-top: 0; }
 .article-page .entry { font-size: 16px; line-height: 1.95; }
 .article-page .entry a { transition: color 150ms ease, background-color 150ms ease; }
-.article-page .entry a:not(.heading-anchor) { text-decoration-color: #bfd1e6; text-decoration-thickness: 1px; }
+.article-page .entry a:not(.heading-anchor) { text-decoration-color: var(--link-underline); text-decoration-thickness: 1px; }
 .article-page .entry h1 { font-size: 28px; font-weight: 600; }
 .article-page .entry h2 { font-size: 23px; font-weight: 600; }
 .article-page .entry h3 { font-size: 19px; font-weight: 600; }
@@ -55,7 +42,7 @@ body.article-page { background: var(--paper); }
 .article-page .entry .highlight,
 .article-page .entry blockquote,
 .article-page .entry details { border-radius: 8px; }
-.article-page .entry blockquote { border-left-color: #b8cee6; }
+.article-page .entry blockquote { border-left-color: var(--quote-line); }
 .article-page .article-hero-shell { border-bottom: 0; padding: 0 32px; }
 .article-page .article-hero,
 .article-page:not(.has-article-toc) .article-hero {
@@ -68,7 +55,7 @@ body.article-page { background: var(--paper); }
 .article-page .article-hero .article-deck { max-width: 740px; font-size: 15px; line-height: 1.85; margin-bottom: 24px; }
 .article-breadcrumb { font-size: 13px; }
 .article-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: 12px; }
-.meta-divider { color: #bac5d2; }
+.meta-divider { color: var(--muted); }
 .article-page .article-topics { gap: 8px; margin-top: 22px; }
 .article-page .article-topics span { display: inline-block; padding: 3px 9px; background: var(--panel); color: var(--muted); border: 0; border-radius: 4px; font-size: 11px; }
 .article-page.about-page .about-hero { display: block; }
@@ -119,7 +106,7 @@ body.article-page { background: var(--paper); }
 .article-page.research-index-page .page-heading h1 { margin-bottom: 0; font-size: 24px; font-weight: 600; }
 .article-page.research-index-page .research-topics { gap: 8px; padding-bottom: 20px; }
 .article-page.research-index-page .research-topics button { padding: 6px 13px; min-height: 34px; border-radius: 5px; font-size: 12px; }
-.article-page.research-index-page .research-topics button[aria-pressed="true"] { color: var(--accent); text-decoration: none; background: #edf3fa; }
+.article-page.research-index-page .research-topics button[aria-pressed="true"] { color: var(--accent); text-decoration: none; background: var(--control-selected); }
 .empty-state { padding: 32px 0; border-top: 1px solid var(--rule); }
 .article-page .entry .empty-state h2 { margin: 0 0 12px; font-size: 20px; }
 .empty-state p { max-width: 42rem; color: var(--muted); font-size: 14px; }
@@ -140,6 +127,7 @@ body.article-page { background: var(--paper); }
 @media (max-width: 760px) {
   .article-page .article-masthead { min-height: auto; flex-wrap: wrap; padding: 20px 24px 12px; gap: 14px; }
   .article-page .article-masthead nav { width: 100%; order: 2; justify-content: flex-start; gap: 24px; padding: 0; flex-wrap: wrap; }
+  .article-masthead .theme-toggle { margin-left: auto; }
   .article-page .container,
   .article-page:not(.has-article-toc) .container,
   .article-page.blog-index-page .container,

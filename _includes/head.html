@@ -1,6 +1,7 @@
 <head>
   <title>{% if page.title %}{{ page.title | escape }} · {% endif %}{{ site.name | escape }}</title>
   {% include meta.html %}
+  <script src="{{ '/assets/js/theme.js' | relative_url }}"></script>
   <link rel="icon" href="{{ '/assets/robot.svg' | relative_url }}" type="image/svg+xml">
   <link rel="stylesheet" href="{{ '/style.css' | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/css/learning.css' | relative_url }}">

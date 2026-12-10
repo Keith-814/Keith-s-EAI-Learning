@@ -100,7 +100,8 @@
     th, td { border-color: var(--rule); background-color: transparent; }
     th { color: var(--ink); background: var(--panel); }
     tr:nth-child(even), tr:hover { background: var(--panel); }
-    .mermaid { background: #fafaf8; color: #272722; padding: 20px; border-radius: 0; }
+    // Keep the light diagram surface for diagrams with source-defined node colors.
+    .mermaid { background: #fafaf8; color: #272722; color-scheme: light; padding: 20px; border-radius: 0; }
     .mermaid-pending { background: var(--panel); border-color: var(--rule); }
     .mermaid-pending::before { color: var(--muted); }
     figcaption { color: var(--muted); }
@@ -112,6 +113,8 @@
     .vla-search-fields input, .vla-search-fields select,
     .vla-process-steps li, .vla-evidence-steps li, .vla-ranking-nav a,
     .vla-chunk-cells span, .vla-reliability-track { background: var(--panel); border-color: var(--rule); }
+    .vla-chunk-cells .vla-chunk-executed,
+    .vla-evidence-steps li::before { background: var(--accent); color: var(--paper); }
     .vla-leaderboard-table td:first-child { background: var(--paper); }
     .vla-official-table tbody tr:first-child td { background: var(--panel); }
     .vla-score-meter { background: linear-gradient(90deg, var(--score-fill) var(--vla-meter), transparent var(--vla-meter)); }

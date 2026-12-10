@@ -2,7 +2,7 @@
   'use strict';
 
   var root = document.documentElement;
-  var key = 'tingde-color-theme';
+  var key = 'keith-eai-learning-color-theme';
   var system = window.matchMedia('(prefers-color-scheme: dark)');
   var preference = null;
   try { preference = localStorage.getItem(key); } catch (error) { /* Storage may be unavailable. */ }
@@ -18,7 +18,6 @@
       var label = english ? (dark ? 'Switch to light mode' : 'Switch to dark mode') : (dark ? '切换至浅色模式' : '切换至深色模式');
       button.setAttribute('aria-label', label);
       button.setAttribute('title', label);
-      button.setAttribute('aria-pressed', String(dark));
       button.querySelector('[data-theme-label]').textContent = english ? (dark ? 'Light' : 'Dark') : (dark ? '浅色' : '深色');
     });
   }

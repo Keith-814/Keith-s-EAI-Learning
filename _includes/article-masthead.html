@@ -6,4 +6,5 @@
     <a href="{{ item.url | relative_url }}"{% if page.url == item.url or page.categories contains 'research' and item.url == '/research/' or page.categories contains 'blog' and item.url == '/blog/' %} aria-current="page"{% endif %}>{{ item.name }}</a>
     {% endfor %}
   </nav>
+  {% include theme-toggle.html %}
 </header>
