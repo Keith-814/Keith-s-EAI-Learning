@@ -30,13 +30,14 @@ excerpt: "用单物体抓放串起 VLA 的动作表示、子任务、监督微�
 
 世界模型可以接进同一个闭环，帮助预测或生成一个目标状态。π₀.₇ 就用了这种组合，论文中的世界模型负责生成子目标图，VLA 的动作专家负责给出机器人动作。若一套架构直接联合建模未来观测和动作，还需要查看两种输出在训练和推理时如何关联。站内有一份更完整的[世界模型综述]({{ '/World-Models-Survey/' | relative_url }})。[π₀.₇ 论文 §V-B][pi07-html]
 
-## 七个模型的对照
+## 主要模型与方法的对照
 
 年份按论文首次公开时间记录。代码和权重状态核对至 2026-12-14。
 
 | 模型 | 主要改动 | 部署时的动作输出 | 官方资料与权重 |
 | --- | --- | --- | --- |
 | RT-2（2023） | 将动作编码成语言模型可生成的 token，机器人轨迹与网页视觉语言任务联合微调 | 逐 token 生成离散动作，再解码成一条控制动作 | [论文][rt2]、[项目页][rt2-project]，未查到官方模型权重 |
+| Diffusion Policy（2023） | 用条件扩散过程表示连续动作块，结合视觉观测学习动作分布 | 从噪声动作块逐步去噪，输出连续动作块 | [论文][diffusion-policy]、[站内动作生成笔记]({{ '/diffusion-flow-matching-action-generation/' | relative_url }}) |
 | OpenVLA（2024） | 开放 7B 权重和接口，使用多本体真机示范 | 原版每次预测一条离散编码的动作 | [论文][openvla]、[代码][openvla-code]、[权重][openvla-weights] |
 | π₀（2024） | 在 PaliGemma 上加入 Flow Matching 动作专家 | 整段连续动作块 | [论文][pi0]、[openpi 权重][openpi-weights] |
 | π₀-FAST（2025） | 压缩整段动作的频域表示，由主干自回归生成短 token 序列 | 一串 token 解码成连续动作块 | [论文][fast]、[openpi 权重][openpi-weights] |
@@ -45,6 +46,16 @@ excerpt: "用单物体抓放串起 VLA 的动作表示、子任务、监督微�
 | π₀.₇（2026） | 加入近期观测、视觉子目标和执行元数据，吸收专用策略的经验 | 按多模态条件生成连续动作块 | [论文][pi07]，未查到官方模型权重或完整实现 |
 
 `openpi` 是 Physical Intelligence 的开源仓库，提供模型代码、权重下载入口和本体适配示例。`pi0_base`、`pi0_fast_base`、`pi05_base` 是不同的模型检查点。[openpi 代码与检查点][openpi-weights]
+
+## Diffusion Policy 是什么
+
+Diffusion Policy 是一种连续动作策略。它接收图像、机器人状态和任务条件，先把示范动作块加噪，再训练网络根据当前观测和噪声等级恢复动作。部署时从随机噪声动作块开始，经过多次去噪得到一段连续轨迹，机器人通常执行其中一部分，再读取新观测并生成下一段。[Diffusion Policy 论文][diffusion-policy]
+
+它与 VLA 的关系取决于视觉和语言主干。原始 Diffusion Policy 主要学习“观测到动作”的策略，不要求使用大规模语言模型。它可以作为 VLA 的低层动作生成模块，也可以单独用于没有复杂语言推理需求的抓取、推、放等任务。π₀ 延续了这种连续动作分布建模思路，把 Flow Matching 放进预训练 VLM 上的动作专家。Flow Matching 和 Diffusion Policy 都从噪声出发生成动作块，网络训练目标和采样更新规则不同，具体区别见[扩散策略与 Flow Matching 笔记]({{ '/diffusion-flow-matching-action-generation/' | relative_url }})。
+
+以杯子抓放为例，Diffusion Policy 可以直接根据当前画面和指令生成“靠近杯子、闭合夹爪、抬起、移动、放下”的连续动作块。它不会因为采用扩散过程就自动得到语义子任务预测、网页知识或跨机器人泛化能力。加入语言模型、语言指令和更广泛的联合训练数据后，系统才具备 VLA 所强调的视觉、语言和动作联合建模能力。
+
+它的优势是能表示同一观测下的多条合理轨迹。不同噪声初始值可能产生不同的抓取路径，重新观测后也能修正后续动作。代价是推理需要多次去噪，延迟受采样步数、动作块长度和硬件影响。抓放任务里，真正效果仍取决于相机标定、动作数据、夹爪控制和闭环执行频率。
 
 ## RT-2 和 OpenVLA 如何把动作写成 token
 
@@ -117,6 +128,7 @@ RECAP 根据任务结果训练价值模型，学习估计当前离成功还有�
 [paligemma]: https://arxiv.org/abs/2407.07726
 [rt2]: https://arxiv.org/abs/2307.15818
 [rt2-project]: https://robotics-transformer2.github.io/
+[diffusion-policy]: https://arxiv.org/abs/2303.04137
 [openvla]: https://arxiv.org/abs/2406.09246
 [openvla-html]: https://arxiv.org/html/2406.09246
 [openvla-code]: https://github.com/openvla/openvla
