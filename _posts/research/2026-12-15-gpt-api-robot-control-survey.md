@@ -1,12 +1,12 @@
 ---
 layout: post
 lang: zh-CN
-title: "GPT 控制机器人：6 个开源项目"
+title: "GPT 控制机器人：7 个开源项目"
 date: 2026-12-15
 author: Keith
 categories: research
 tags: [GPT-6.3 Astra, Robot-Use Agent, 机器人控制, 机械臂, 文献调研]
-excerpt: "3 个 GPT-6.3 Astra API 项目和 3 个 GPT-6 Astra 项目的控制方式与实验结果。"
+excerpt: "3 个 GPT-6.3 Astra API 项目和 4 个 GPT-6 Astra 项目的控制方式与实验结果。"
 ---
 
 ## GPT-6.3 Astra API
@@ -37,6 +37,10 @@ GPT 每轮编写一小段 Python，把移动、读取夹爪状态和条件判断
 
 GPT 可以直接决定下一步动作，也可以在机器人策略 π₀.₅ 提出一段动作后，检查并修正即将执行的轨迹。研究团队在 RoboDojo 仿真中选取 10 项任务，每项用 5 个场景测试两种方式。GPT 直接控制的成功率为 **26%**，两者协作的成功率为 **48%**。[项目代码][tread] · [分任务成绩][tcsv]
 
+### 7. RoboHarness · 让 GPT 编写控制程序并采集轨迹
+
+RoboHarness 把机器人配置、相机图像、关节状态和控制工具放在同一个工作目录里。GPT 可以读取最新观测，编写并运行 Python 脚本，再根据执行结果调整动作。作者用 GPT-6 Astra 控制仿真中的 R1 Pro，测试了 **100 项 BEHAVIOR 家务任务**，并公开了执行轨迹、提示词和模型设置。[项目代码][rhcode] · [论文第 5.1 节][rhpaper] · [轨迹与回放][rhruns]
+
 [rread]: https://github.com/Elvin-yk/RoboRookie/blob/bf63bde9474809155f25a501657532e1d0d91bd1/README.md
 [ragg]: https://github.com/Elvin-yk/RoboRookie/blob/bf63bde9474809155f25a501657532e1d0d91bd1/leaderboard/results/gpt-6-3-astra/aggregate.json
 [eread]: https://github.com/Ru-hulu/EVO-RUA/blob/17ae80cb01672faee0b667afff889f77da312cd7/README.md
@@ -49,3 +53,6 @@ GPT 可以直接决定下一步动作，也可以在机器人策略 π₀.₅ �
 [lpaper]: https://arxiv.org/abs/2610.01939v2
 [tread]: https://github.com/anonymous-report-421/GPT-as-Policy/blob/8f3d362b077d8efb77e2a7274d5b2c20e2243846/README.md
 [tcsv]: https://github.com/anonymous-report-421/GPT-as-Policy/blob/8f3d362b077d8efb77e2a7274d5b2c20e2243846/public_results/scores.csv
+[rhcode]: https://github.com/BinceQu/RoboHarness
+[rhpaper]: https://arxiv.org/abs/2610.14018v3
+[rhruns]: https://roboharness-lab.github.io/astra/
