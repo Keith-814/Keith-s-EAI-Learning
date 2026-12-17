@@ -2,10 +2,10 @@ name: "Keith的学习空间"
 description: "论文阅读、研究资料与学习记录"
 lang: zh-CN
 timezone: Asia/Shanghai
-url: "https://keith-814.github.io"
+url: "https://keith-9.github.io"
 baseurl: "/Keith-s-EAI-Learning"
 theme_revision: 2
-repository: "Keith-814/Keith-s-EAI-Learning"
+repository: "Keith-9/Keith-s-EAI-Learning"
 source_repository: "https://github.com/TingdeLiu/tingdeliu.github.io"
 avatar: "/assets/robot.svg"
 favicon: "/Keith-s-EAI-Learning/assets/robot.svg"
@@ -30,7 +30,7 @@ navigation:
   - name: 关于
     url: /about/
 footer-links:
-  github: Keith-814
+  github: Keith-9
 research_featured: vla-survey
 excerpt_separator: "<!-- more -->"
 permalink: /:title/

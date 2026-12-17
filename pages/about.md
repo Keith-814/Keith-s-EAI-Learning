@@ -24,4 +24,4 @@ subtitle: 论文阅读、研究资料与学习记录。
 
 文章使用 Markdown，分类由配置文件维护。修改推送到 GitHub 后，由 GitHub Actions 构建，再发布至 GitHub Pages。
 
-[查看本站仓库](https://github.com/Keith-814/Keith-s-EAI-Learning)
+[查看本站仓库](https://github.com/Keith-9/Keith-s-EAI-Learning)
